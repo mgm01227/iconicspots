@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IconicSpots</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════
+   RESET & TOKENS
+════════════════════════════════════ */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#FAFAFA;--bg2:#F2F2F0;--surface:#FFFFFF;
+  --text:#111;--text2:#555;--text3:#999;
+  --border:#E0E0E0;--border2:#C8C8C8;
+  --accent:#111;--accent-inv:#fff;
+  --danger:#C0392B;--danger-bg:#FFF0EE;
+  --success-bg:#F0F7F0;--success:#2E7D32;
+  --warn-bg:#FFFBEE;--warn:#7A5C00;
+  --radius:2px;--radius-lg:4px;
+  --shadow:0 1px 4px rgba(0,0,0,.07);
+  --shadow-md:0 2px 12px rgba(0,0,0,.10);
+  --font:'DM Sans',sans-serif;
+  --font-display:'Bebas Neue',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);font-family:var(--font);color:var(--text);min-height:100vh;font-size:14px;line-height:1.5}
+
+/* ════════════════════════════════════
+   SETUP SCREEN
+════════════════════════════════════ */
+#setupScreen{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--text);
+  display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto;
+}
+.setup-card{
+  background:var(--surface);max-width:500px;width:100%;
+  padding:36px 32px;
+}
+.setup-logo{font-family:var(--font-display);font-size:34px;color:var(--text);margin-bottom:4px;letter-spacing:2px}
+.setup-logo em{font-style:normal;color:var(--text3);font-family:var(--font-display)}
+.setup-subtitle{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:28px;font-weight:500}
+.setup-step{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.step-num{width:22px;height:22px;border:1.5px solid var(--text);border-radius:50%;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.step-text{font-size:13px;color:var(--text2);line-height:1.6}
+.step-text a{color:var(--text);font-weight:500;text-decoration:underline}
+.step-text code{background:var(--bg2);padding:1px 5px;font-size:11px;font-family:monospace}
+.step-text strong{color:var(--text)}
+.config-area{
+  width:100%;margin:16px 0 8px;padding:12px;
+  border:1.5px solid var(--border);
+  font-family:monospace;font-size:12px;color:var(--text);background:var(--bg);
+  min-height:100px;resize:vertical;outline:none;
+  transition:border-color .15s;
+}
+.config-area:focus{border-color:var(--text)}
+.cs{font-size:12px;padding:6px 10px;margin-bottom:8px;display:none}
+.cs.ok{display:block;background:var(--success-bg);color:var(--success)}
+.cs.err{display:block;background:var(--danger-bg);color:var(--danger)}
+.cs.loading{display:block;background:var(--warn-bg);color:var(--warn)}
+
+/* ════════════════════════════════════
+   HEADER
+════════════════════════════════════ */
+.header{
+  background:var(--text);color:#fff;
+  padding:0 20px;
+  position:sticky;top:0;z-index:200;
+}
+.header-top{display:flex;align-items:center;gap:12px;height:52px}
+.logo{font-family:var(--font-display);font-size:24px;color:#fff;letter-spacing:2px;white-space:nowrap;flex-shrink:0}
+.logo em{font-style:normal;color:rgba(255,255,255,.5);font-family:var(--font-display)}
+.search-wrap{flex:1;min-width:100px;position:relative}
+.search-wrap input{
+  width:100%;padding:6px 10px 6px 28px;
+  border:none;border-bottom:1px solid rgba(255,255,255,.25);
+  background:transparent;color:#fff;font-family:var(--font);font-size:13px;outline:none;
+  transition:border-color .15s;
+}
+.search-wrap input:focus{border-bottom-color:#fff}
+.search-wrap input::placeholder{color:rgba(255,255,255,.4)}
+.search-si{position:absolute;left:0;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.5);font-size:13px}
+.hbtns{display:flex;gap:6px;align-items:center}
+.hbtn{
+  padding:5px 12px;border:1px solid rgba(255,255,255,.3);
+  background:transparent;color:rgba(255,255,255,.85);
+  font-family:var(--font);font-size:11px;font-weight:500;
+  cursor:pointer;letter-spacing:.5px;text-transform:uppercase;
+  transition:all .15s;white-space:nowrap;
+}
+.hbtn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.6)}
+#syncBadge{display:flex;align-items:center;gap:5px;font-size:11px;color:rgba(255,255,255,.6);letter-spacing:.5px}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:#4CAF50}
+.sync-dot.pulse{animation:pulse 1.2s infinite;background:#FF9800}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+#onlineCount{font-size:11px;color:rgba(255,255,255,.5);letter-spacing:.3px}
+
+/* TABS */
+.tabs{display:flex;border-top:1px solid rgba(255,255,255,.1);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  padding:10px 18px;border:none;background:transparent;
+  color:rgba(255,255,255,.5);font-family:var(--font-display);font-size:14px;font-weight:400;
+  cursor:pointer;letter-spacing:2px;
+  border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;
+}
+.tab:hover{color:rgba(255,255,255,.8)}
+.tab.active{color:#fff;border-bottom-color:#fff}
+
+/* ════════════════════════════════════
+   MAIN
+════════════════════════════════════ */
+.main{padding:24px 20px 80px;max-width:820px;margin:0 auto}
+
+/* ════════════════════════════════════
+   CARD
+════════════════════════════════════ */
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  padding:20px;margin-bottom:12px;
+  animation:fadeUp .2s ease both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ════════════════════════════════════
+   BUTTONS
+════════════════════════════════════ */
+.btn{
+  padding:8px 18px;border:1.5px solid var(--text);
+  background:transparent;color:var(--text);
+  font-family:var(--font);font-size:12px;font-weight:500;
+  cursor:pointer;letter-spacing:.6px;text-transform:uppercase;
+  transition:all .15s;display:inline-flex;align-items:center;gap:6px;
+}
+.btn:hover{background:var(--text);color:#fff}
+.btn-fill{background:var(--text);color:#fff}
+.btn-fill:hover{background:#333}
+.btn-danger{border-color:var(--danger);color:var(--danger)}
+.btn-danger:hover{background:var(--danger);color:#fff}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-xs{padding:3px 7px;font-size:10px}
+.btn-icon{width:28px;height:28px;padding:0;justify-content:center;font-size:13px;letter-spacing:0;text-transform:none}
+.btn-block{width:100%;justify-content:center;padding:12px}
+
+/* ════════════════════════════════════
+   FORM
+════════════════════════════════════ */
+.form-group{margin-bottom:14px}
+.form-label{
+  display:block;font-size:10px;font-weight:600;
+  color:var(--text3);margin-bottom:5px;letter-spacing:1.2px;text-transform:uppercase;
+}
+.form-input{
+  width:100%;padding:9px 10px;
+  border:1.5px solid var(--border);background:var(--bg);
+  font-family:var(--font);font-size:13px;color:var(--text);
+  outline:none;transition:border-color .15s;border-radius:0;
+  -webkit-appearance:none;
+}
+.form-input:focus{border-color:var(--text);background:var(--surface)}
+.form-input::placeholder{color:var(--text3)}
+select.form-input{cursor:pointer}
+textarea.form-input{resize:vertical;min-height:72px;line-height:1.6}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.grid2{grid-template-columns:1fr}}
+.inline-row{display:flex;gap:8px;align-items:flex-start}
+.inline-row .form-input{flex:1}
+
+/* AUTOFILL STATUS */
+.autofill-status{font-size:11px;margin-top:4px;padding:4px 8px;display:none}
+.autofill-status.loading{display:block;background:var(--warn-bg);color:var(--warn)}
+.autofill-status.success{display:block;background:var(--success-bg);color:var(--success)}
+.autofill-status.error{display:block;background:var(--danger-bg);color:var(--danger)}
+
+/* ════════════════════════════════════
+   CHIPS & PILLS
+════════════════════════════════════ */
+.pill{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 8px;border:1px solid var(--border);
+  font-size:11px;font-weight:500;color:var(--text2);background:var(--bg);
+}
+.pill-rm{background:none;border:none;cursor:pointer;color:var(--text3);font-size:14px;padding:0;line-height:1;display:flex;align-items:center}
+.pill-rm:hover{color:var(--danger)}
+.date-chip{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 8px;border:1px solid var(--border2);
+  font-size:11px;font-weight:500;color:var(--text2);
+}
+.tags-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.sns-row{display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+.sns-row .form-input{flex:1;min-width:90px}
+
+/* ════════════════════════════════════
+   PHOTOS
+════════════════════════════════════ */
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:4px;margin-top:8px}
+.photo-thumb{aspect-ratio:1;overflow:hidden;position:relative;cursor:pointer;background:var(--bg2)}
+.photo-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .2s}
+.photo-thumb:hover img{opacity:.85}
+.photo-del{position:absolute;top:3px;right:3px;background:rgba(0,0,0,.6);color:#fff;border:none;width:18px;height:18px;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.photo-add{aspect-ratio:1;border:1.5px dashed var(--border2);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text3);font-size:20px;transition:all .15s;background:var(--bg)}
+.photo-add:hover{border-color:var(--text);color:var(--text);background:var(--bg2)}
+.photo-badge{position:absolute;bottom:2px;left:2px;background:rgba(0,0,0,.55);color:#fff;font-size:9px;font-weight:700;padding:1px 4px}
+
+/* ════════════════════════════════════
+   SPOT CARD
+════════════════════════════════════ */
+.spot-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+.spot-avatar{width:42px;height:42px;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--bg2)}
+.spot-avatar img{width:100%;height:100%;object-fit:cover}
+.spot-title{font-family:var(--font-display);font-size:20px;color:var(--text);line-height:1.1;letter-spacing:1px}
+.spot-addr{font-size:12px;color:var(--text3);margin-top:2px}
+.spot-actions{display:flex;gap:4px;margin-left:auto;flex-shrink:0}
+.map-link{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#1A73E8;text-decoration:none;border:1px solid #C5D8FA;padding:2px 7px;font-weight:500;background:#EEF4FD;letter-spacing:.3px}
+.map-link:hover{background:#D2E3FC}
+.sns-chip{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--text2);text-decoration:none;border:1px solid var(--border);padding:2px 7px;background:var(--bg);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.memo-box{padding:10px 12px;border-left:2px solid var(--border2);font-size:13px;line-height:1.7;color:var(--text2);margin-top:10px;background:var(--bg)}
+.divider{height:1px;background:var(--border);margin:14px 0}
+
+/* ════════════════════════════════════
+   FOLLOWING CARD
+════════════════════════════════════ */
+.f-card{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);margin-bottom:8px;transition:border-color .15s}
+.f-card:hover{border-color:var(--text)}
+.f-avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;flex-shrink:0;overflow:hidden}
+.f-avatar img{width:100%;height:100%;object-fit:cover}
+.f-name{font-family:var(--font-display);font-weight:400;font-size:16px;color:var(--text);letter-spacing:1px}
+.f-sub{font-size:11px;color:var(--text3);margin-top:1px;letter-spacing:.3px}
+.group-label{font-size:10px;font-weight:600;color:var(--text3);margin-bottom:8px;letter-spacing:1.5px;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.group-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ════════════════════════════════════
+   FOLLOWING SELECTOR
+════════════════════════════════════ */
+.f-selector{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0;min-height:34px}
+.f-sel-btn{
+  padding:5px 12px;border:1.5px solid;
+  font-family:var(--font);font-size:12px;font-weight:500;
+  cursor:pointer;transition:all .15s;letter-spacing:.3px;
+}
+
+/* ════════════════════════════════════
+   MATERIAL COLOR PICKER
+════════════════════════════════════ */
+.mat-picker{border:1.5px solid var(--border);background:var(--surface)}
+.mat-families{display:flex;flex-wrap:wrap;gap:4px;padding:10px;background:var(--bg);border-bottom:1px solid var(--border)}
+.mat-fam{
+  width:22px;height:22px;border-radius:50%;cursor:pointer;
+  border:2px solid transparent;transition:transform .12s;flex-shrink:0;
+}
+.mat-fam:hover{transform:scale(1.25);z-index:1}
+.mat-fam.active{border-color:var(--text);transform:scale(1.15)}
+.mat-shades{display:grid;grid-template-columns:repeat(10,1fr)}
+.mat-shade{
+  height:36px;cursor:pointer;position:relative;
+  display:flex;align-items:flex-end;justify-content:center;
+  padding-bottom:3px;transition:opacity .1s;
+}
+.mat-shade:hover{opacity:.85;z-index:1}
+.mat-shade.sel::before{
+  content:'';position:absolute;inset:4px;
+  border:2px solid rgba(255,255,255,.8);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.3);
+}
+.mat-shade-lbl{font-size:8px;font-weight:700;pointer-events:none;line-height:1}
+.mat-preview{display:flex;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--border)}
+.mat-preview-swatch{width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(0,0,0,.12);flex-shrink:0}
+.mat-preview-info{font-size:11px;color:var(--text2);font-weight:500}
+.mat-preview-sub{font-size:10px;color:var(--text3);margin-top:1px}
+
+/* ════════════════════════════════════
+   LOG CARD
+════════════════════════════════════ */
+.log-date{font-family:var(--font-display);font-size:26px;color:var(--text);margin-bottom:6px;letter-spacing:1.5px}
+.log-body{padding:10px 12px;border-left:2px solid var(--border2);font-size:13px;line-height:1.75;color:var(--text2);margin-bottom:10px}
+
+/* ════════════════════════════════════
+   SECTION HEADER
+════════════════════════════════════ */
+.sec-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:12px}
+.sec-title{font-family:var(--font-display);font-size:28px;letter-spacing:2px;line-height:1.0}
+.sec-sub{font-size:11px;color:var(--text3);letter-spacing:.5px;margin-top:3px;text-transform:uppercase}
+
+/* ════════════════════════════════════
+   SEARCH
+════════════════════════════════════ */
+.filter-card{border:1px solid var(--border);padding:16px;margin-bottom:16px;background:var(--surface)}
+.filter-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+@media(max-width:500px){.filter-grid{grid-template-columns:1fr}}
+.result-card{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--surface);border:1px solid var(--border);margin-bottom:8px;gap:8px;flex-wrap:wrap}
+
+/* ════════════════════════════════════
+   MODAL
+════════════════════════════════════ */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:16px;backdrop-filter:blur(3px)}
+.modal{background:var(--bg);width:100%;max-width:560px;margin:auto;padding:24px;position:relative;animation:fadeUp .2s ease;border:1px solid var(--border)}
+.modal-title{font-family:var(--font-display);font-size:26px;margin-bottom:18px;letter-spacing:2px}
+.modal-close{position:absolute;top:14px;right:14px;background:none;border:none;cursor:pointer;font-size:18px;color:var(--text3);width:28px;height:28px;display:flex;align-items:center;justify-content:center;transition:color .15s}
+.modal-close:hover{color:var(--text)}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
+
+/* ════════════════════════════════════
+   LIGHTBOX
+════════════════════════════════════ */
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px}
+.lb-img-wrap{flex:1;display:flex;align-items:center;justify-content:center;width:100%;overflow:hidden;cursor:zoom-in}
+.lightbox img{max-width:100%;max-height:85vh;object-fit:contain;transition:opacity .2s}
+.lb-bar{display:flex;gap:8px;align-items:center;padding:10px 0 2px;flex-wrap:wrap;justify-content:center}
+.lb-close{position:fixed;top:12px;right:14px;background:rgba(255,255,255,.1);border:none;color:#fff;font-size:18px;width:34px;height:34px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.lb-close:hover{background:rgba(255,255,255,.2)}
+.lb-badge{font-size:10px;font-weight:700;padding:3px 8px;color:#fff;letter-spacing:.8px;text-transform:uppercase}
+
+/* ════════════════════════════════════
+   FAB
+════════════════════════════════════ */
+.fab{position:fixed;bottom:22px;right:18px;z-index:100;width:50px;height:50px;border:none;background:var(--text);color:#fff;font-size:22px;cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;transition:all .2s}
+.fab:hover{background:#333;transform:scale(1.05)}
+
+/* ════════════════════════════════════
+   TOAST
+════════════════════════════════════ */
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--text);color:#fff;padding:9px 18px;font-size:12px;font-weight:500;z-index:2000;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap;max-width:88vw;letter-spacing:.3px}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ════════════════════════════════════
+   EMPTY STATE
+════════════════════════════════════ */
+.empty{text-align:center;padding:52px 20px;color:var(--text3)}
+.empty-icon{font-size:40px;margin-bottom:12px;opacity:.6}
+.empty-t{font-family:var(--font-display);font-size:22px;color:var(--text2);letter-spacing:1.5px}
+.empty-s{font-size:12px;margin-top:6px;letter-spacing:.3px}
+
+/* ════════════════════════════════════
+   PERMISSION ERROR BANNER
+════════════════════════════════════ */
+.perm-banner{
+  background:var(--danger-bg);border:1px solid #FFCCCC;padding:14px 16px;margin-bottom:16px;
+}
+.perm-banner h4{color:var(--danger);font-size:13px;font-weight:600;margin-bottom:6px}
+.perm-banner p{font-size:12px;color:var(--text2);line-height:1.7}
+.perm-banner code{background:#fff;border:1px solid #FFCCCC;padding:2px 5px;font-size:11px;color:var(--danger)}
+
+@media(max-width:540px){
+  .logo{font-size:18px}
+  .main{padding:16px 12px 72px}
+  .modal{padding:18px}
+  .header-top{height:46px}
+}
+</style>
+</head>
+<body>
+
+<!-- ════ SETUP SCREEN ════ -->
+<div id="setupScreen">
+  <div class="setup-card">
+    <div class="setup-logo">ICONIC<em>SPOTS</em></div>
+    <div class="setup-subtitle">Firebase セットアップ</div>
+
+    <div class="setup-step"><div class="step-num">1</div>
+      <div class="step-text"><a href="https://firebase.google.com" target="_blank">firebase.google.com</a> → Googleアカウントでログイン → コンソールへ移動</div></div>
+    <div class="setup-step"><div class="step-num">2</div>
+      <div class="step-text">「プロジェクトを追加」→ 名前入力（例: <code>IconicSpots</code>）→「プロジェクトを作成」</div></div>
+    <div class="setup-step"><div class="step-num">3</div>
+      <div class="step-text">左メニュー「構築」→「<strong>Realtime Database</strong>」→「データベースを作成」→「<strong>テストモードで開始</strong>」→「有効にする」</div></div>
+    <div class="setup-step"><div class="step-num">4</div>
+      <div class="step-text">歯車⚙️「プロジェクトの設定」→「マイアプリ」→「<strong>&lt;/&gt; ウェブ</strong>」→ 名前入力 →「アプリを登録」</div></div>
+    <div class="setup-step"><div class="step-num">5</div>
+      <div class="step-text">表示された <code>firebaseConfig = { ... }</code> の <strong>中身だけ</strong>を下に貼り付け</div></div>
+
+    <textarea class="config-area" id="configInput" placeholder='  apiKey: "AIzaSy...",
+  authDomain: "your-app.firebaseapp.com",
+  databaseURL: "https://your-app-default-rtdb.firebaseio.com",
+  projectId: "your-app",
+  storageBucket: "your-app.appspot.com",
+  messagingSenderId: "123456789",
+  appId: "1:123456789:web:abcdef"'></textarea>
+    <div class="cs" id="configStatus"></div>
+    <button class="btn btn-fill btn-block" onclick="initFirebase()">接続して開始 →</button>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:10px">無料枠: ストレージ 1GB / 転送 10GB/月</div>
+  </div>
+</div>
+
+<!-- ════ MAIN APP ════ -->
+<div id="appScreen" style="display:none">
+  <div class="header">
+    <div class="header-top">
+      <div class="logo">ICONIC<span style="opacity:.5">SPOTS</span></div>
+      <div class="search-wrap">
+        <span class="search-si">🔍</span>
+        <input id="globalSearch" placeholder="Search..." oninput="renderAll()">
+      </div>
+      <div class="hbtns">
+        <div id="syncBadge"><div class="sync-dot"></div><span id="syncText" style="letter-spacing:.5px">LIVE</span></div>
+        <div id="onlineCount">👥 <span id="onlineNum">1</span></div>
+        <button class="hbtn" onclick="openShare()">Share</button>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('spots',this)">IconicSpots</button>
+      <button class="tab" onclick="switchTab('following',this)">Following</button>
+      <button class="tab" onclick="switchTab('log',this)">Visit Log</button>
+      <button class="tab" onclick="switchTab('search',this)">Search</button>
+    </div>
+  </div>
+  <div class="main" id="mainContent"></div>
+  <button class="fab" onclick="openAddModal()">＋</button>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" style="display:none">
+  <button class="lb-close" onclick="closeLightbox()">✕</button>
+  <div class="lb-img-wrap" onclick="closeLightbox()"><img id="lbImg" src="" alt="" onclick="event.stopPropagation()"></div>
+  <div class="lb-bar">
+    <span class="lb-badge" id="lbBadge" style="background:rgba(255,255,255,.15)">COMPRESSED</span>
+    <button id="lbOrigBtn" class="btn btn-sm" style="border-color:rgba(255,255,255,.4);color:#fff;background:rgba(255,255,255,.1);display:none" onclick="loadOriginal()">4K Original</button>
+    <a id="lbDlBtn" class="btn btn-sm" style="border-color:rgba(255,255,255,.4);color:#fff;background:rgba(255,255,255,.1);text-decoration:none" download="photo.jpg">Save</a>
+    <button class="btn btn-sm" style="border-color:rgba(255,255,255,.3);color:rgba(255,255,255,.7);background:transparent" onclick="closeLightbox()">Close</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+<input type="file" id="photoInput" accept="image/*" multiple style="display:none">
+
+<!-- ════ FIREBASE + LOGIC ════ -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, onValue, set, remove, onDisconnect }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+// ════ MATERIAL PALETTE ════════════════════════════════════
+const MAT = [
+  {n:'Red',      s:['#FFEBEE','#FFCDD2','#EF9A9A','#E57373','#EF5350','#F44336','#E53935','#D32F2F','#C62828','#B71C1C']},
+  {n:'Pink',     s:['#FCE4EC','#F8BBD0','#F48FB1','#F06292','#EC407A','#E91E63','#D81B60','#C2185B','#AD1457','#880E4F']},
+  {n:'Purple',   s:['#F3E5F5','#E1BEE7','#CE93D8','#BA68C8','#AB47BC','#9C27B0','#8E24AA','#7B1FA2','#6A1B9A','#4A148C']},
+  {n:'DeepPurple',s:['#EDE7F6','#D1C4E9','#B39DDB','#9575CD','#7E57C2','#673AB7','#5E35B1','#512DA8','#4527A0','#311B92']},
+  {n:'Indigo',   s:['#E8EAF6','#C5CAE9','#9FA8DA','#7986CB','#5C6BC0','#3F51B5','#3949AB','#303F9F','#283593','#1A237E']},
+  {n:'Blue',     s:['#E3F2FD','#BBDEFB','#90CAF9','#64B5F6','#42A5F5','#2196F3','#1E88E5','#1976D2','#1565C0','#0D47A1']},
+  {n:'LightBlue',s:['#E1F5FE','#B3E5FC','#81D4FA','#4FC3F7','#29B6F6','#03A9F4','#039BE5','#0288D1','#0277BD','#01579B']},
+  {n:'Cyan',     s:['#E0F7FA','#B2EBF2','#80DEEA','#4DD0E1','#26C6DA','#00BCD4','#00ACC1','#0097A7','#00838F','#006064']},
+  {n:'Teal',     s:['#E0F2F1','#B2DFDB','#80CBC4','#4DB6AC','#26A69A','#009688','#00897B','#00796B','#00695C','#004D40']},
+  {n:'Green',    s:['#E8F5E9','#C8E6C9','#A5D6A7','#81C784','#66BB6A','#4CAF50','#43A047','#388E3C','#2E7D32','#1B5E20']},
+  {n:'LightGreen',s:['#F1F8E9','#DCEDC8','#C5E1A5','#AED581','#9CCC65','#8BC34A','#7CB342','#689F38','#558B2F','#33691E']},
+  {n:'Lime',     s:['#F9FBE7','#F0F4C3','#E6EE9C','#DCE775','#D4E157','#CDDC39','#C0CA33','#AFB42B','#9E9D24','#827717']},
+  {n:'Yellow',   s:['#FFFDE7','#FFF9C4','#FFF59D','#FFF176','#FFEE58','#FFEB3B','#FDD835','#F9A825','#F57F17','#FF6F00']},
+  {n:'Amber',    s:['#FFF8E1','#FFECB3','#FFE082','#FFD54F','#FFCA28','#FFC107','#FFB300','#FFA000','#FF8F00','#FF6F00']},
+  {n:'Orange',   s:['#FFF3E0','#FFE0B2','#FFCC80','#FFB74D','#FFA726','#FF9800','#FB8C00','#F57C00','#EF6C00','#E65100']},
+  {n:'DeepOrange',s:['#FBE9E7','#FFCCBC','#FFAB91','#FF8A65','#FF7043','#FF5722','#F4511E','#E64A19','#D84315','#BF360C']},
+  {n:'Brown',    s:['#EFEBE9','#D7CCC8','#BCAAA4','#A1887F','#8D6E63','#795548','#6D4C41','#5D4037','#4E342E','#3E2723']},
+  {n:'Grey',     s:['#FAFAFA','#F5F5F5','#EEEEEE','#E0E0E0','#BDBDBD','#9E9E9E','#757575','#616161','#424242','#212121']},
+];
+const SHADE_LABELS=['50','100','200','300','400','500','600','700','800','900'];
+
+const PREFECTURES=["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+const SNS=[{l:"Instagram",i:"📸"},{l:"TikTok",i:"🎵"},{l:"X (Twitter)",i:"🐦"},{l:"Blog",i:"📝"},{l:"YouTube",i:"▶️"},{l:"Other",i:"🔗"}];
+const DEFAULT_COLOR='#E91E63';
+
+// ════ STATE ══════════════════════════════════════════════
+let db, appReady=false;
+let DB={spots:{},followings:{},logs:{}};
+let curTab='spots',editId=null,curModal=null;
+let selColor=DEFAULT_COLOR,famIdx=1;
+const sesId=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+let permDenied=false;
+
+// IndexedDB for original photos
+let idb=null;
+(()=>{ const r=indexedDB.open('IS_Photos',1); r.onupgradeneeded=e=>e.target.result.createObjectStore('p'); r.onsuccess=e=>idb=e.target.result; })();
+function idbSet(k,v){return new Promise((res,rej)=>{if(!idb){res();return;}const t=idb.transaction('p','readwrite');t.objectStore('p').put(v,k).onsuccess=()=>res();t.onerror=rej;});}
+function idbGet(k){return new Promise((res,rej)=>{if(!idb){res(null);return;}const t=idb.transaction('p','readonly');const r=t.objectStore('p').get(k);r.onsuccess=()=>res(r.result||null);r.onerror=rej;});}
+
+// ════ WINDOW EXPORTS ═════════════════════════════════════
+Object.assign(window,{
+  initFirebase,openSpotModal,openFollowingModal,openLogModal,
+  saveSpot,saveFollowing,saveLog,
+  deleteSpot,deleteFollowing,deleteLog,
+  closeModal,doAutofill,addDate,removeDate,addSns,removeSns,
+  toggleFSel,removePhoto,openLightbox,closeLightbox,loadOriginal,
+  switchTab,renderAll,openAddModal,openShare,resetSearch,
+  setFamily,pickMatColor,pickFIcon,clearFIcon,updateFIconEmoji,
+  switchToSpots:()=>{curTab='spots';document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===0));renderAll();},
+  switchToLog:()=>{curTab='log';document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===2));renderAll();}
+});
+window.DB=DB;
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function fmtDate(d){return d?new Date(d+'T00:00:00').toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric'}):''}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/'/g,'&#39;');}
+
+// ════ FIREBASE ═══════════════════════════════════════════
+async function initFirebase(){
+  const raw=document.getElementById('configInput').value.trim();
+  const st=document.getElementById('configStatus');
+  st.className='cs loading'; st.textContent='接続中...';
+  let cfg={};
+  try{
+    const clean=raw.replace(/(\w+)\s*:/g,'"$1":').replace(/'/g,'"').replace(/,(\s*[}\]])/g,'$1');
+    cfg=JSON.parse(clean.trim().startsWith('{')?clean:`{${clean}}`);
+  }catch{
+    (raw.match(/(\w+)\s*:\s*["']([^"']+)["']/g)||[]).forEach(p=>{const m=p.match(/(\w+)\s*:\s*["']([^"']+)["']/);if(m)cfg[m[1]]=m[2];});
+  }
+  if(!cfg.apiKey||!cfg.databaseURL){
+    st.className='cs err'; st.textContent='apiKey と databaseURL が見つかりません。{ } の中身だけ貼り付けてください。'; return;
+  }
+  try{
+    const app=initializeApp(cfg);
+    db=getDatabase(app);
+    localStorage.setItem('IS_cfg',JSON.stringify(cfg));
+    // Realtime listener
+    onValue(ref(db,'is'),(snap)=>{
+      const d=snap.val()||{};
+      DB.spots=d.spots||{}; DB.followings=d.followings||{}; DB.logs=d.logs||{};
+      window.DB=DB;
+      permDenied=false;
+      if(appReady) renderAll();
+    },(err)=>{
+      if(err.code==='PERMISSION_DENIED'){ permDenied=true; if(appReady) renderAll(); }
+    });
+    // Presence
+    const pRef=ref(db,`is/_p/${sesId}`);
+    set(pRef,{t:Date.now()}); onDisconnect(pRef).remove();
+    onValue(ref(db,'is/_p'),snap=>{ const n=snap.val()?Object.keys(snap.val()).length:1; const el=document.getElementById('onlineNum');if(el)el.textContent=n; });
+    appReady=true;
+    st.className='cs ok'; st.textContent='✓ 接続成功';
+    setTimeout(()=>{document.getElementById('setupScreen').style.display='none';document.getElementById('appScreen').style.display='block';setSyncBadge('on');renderAll();},400);
+  }catch(e){st.className='cs err';st.textContent='接続失敗: '+e.message;}
+}
+window.addEventListener('load',()=>{
+  const s=localStorage.getItem('IS_cfg');
+  if(s){try{const c=JSON.parse(s);document.getElementById('configInput').value=Object.entries(c).map(([k,v])=>`  ${k}: "${v}"`).join(',\n');setTimeout(initFirebase,150);}catch{}}
+});
+
+function setSyncBadge(state){
+  const b=document.getElementById('syncBadge'),t=document.getElementById('syncText'),d=b?.querySelector('.sync-dot');
+  if(!b)return;
+  if(state==='on'){t.textContent='LIVE';d.style.background='#4CAF50';d.classList.remove('pulse');}
+  else if(state==='sync'){t.textContent='SYNC';d.style.background='#FF9800';d.classList.add('pulse');}
+}
+
+// ════ DB HELPERS ═════════════════════════════════════════
+async function dbSet(path,data){
+  setSyncBadge('sync');
+  try{
+    await set(ref(db,'is/'+path),data);
+    setSyncBadge('on');
+  }catch(e){
+    setSyncBadge('on');
+    if(e.code==='PERMISSION_DENIED'){ showPermError(); }
+    throw e;
+  }
+}
+async function dbDel(path){
+  setSyncBadge('sync');
+  try{
+    await remove(ref(db,'is/'+path));
+    setSyncBadge('on');
+  }catch(e){
+    setSyncBadge('on');
+    if(e.code==='PERMISSION_DENIED'){ showPermError(); }
+    throw e;
+  }
+}
+function showPermError(){
+  permDenied=true;
+  toast('⚠️ Permission Denied — Firebaseのルールを確認してください');
+  renderAll();
+}
+
+// ════ TOAST ══════════════════════════════════════════════
+function toast(msg,dur=3000){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),dur);}
+
+// ════ IMAGE PROCESSING ═══════════════════════════════════
+async function processImg(file){
+  const orig=await readB64(file);
+  const comp=await compress(file,900,0.78);
+  const pid='p_'+uid();
+  await idbSet(pid,orig);
+  return {compressed:comp,photoId:pid};
+}
+function readB64(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f);});}
+function compress(f,maxPx,q){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();r.onload=()=>{
+      const img=new Image();img.onload=()=>{
+        let{width:w,height:h}=img;
+        if(w>maxPx||h>maxPx){const r2=Math.min(maxPx/w,maxPx/h);w=Math.round(w*r2);h=Math.round(h*r2);}
+        const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);res(c.toDataURL('image/jpeg',q));
+      };img.onerror=rej;img.src=r.result;
+    };r.onerror=rej;r.readAsDataURL(f);
+  });
+}
+function getSrc(p){return typeof p==='string'?p:p.compressed;}
+function getPid(p){return typeof p==='string'?null:p.photoId;}
+
+// ════ LIGHTBOX ═══════════════════════════════════════════
+let _lbPhoto=null;
+function openLightbox(photo){
+  _lbPhoto=photo;
+  const src=getSrc(photo),pid=getPid(photo);
+  const img=document.getElementById('lbImg'),badge=document.getElementById('lbBadge'),ob=document.getElementById('lbOrigBtn'),dl=document.getElementById('lbDlBtn');
+  img.src=src;badge.textContent='COMPRESSED';badge.style.background='rgba(255,150,0,.5)';
+  dl.href=src;dl.download='iconicspot.jpg';
+  ob.style.display=pid?'inline-flex':'none';ob.dataset.pid=pid||'';ob.textContent='4K Original';ob.disabled=false;
+  document.getElementById('lightbox').style.display='flex';
+}
+async function loadOriginal(){
+  const ob=document.getElementById('lbOrigBtn');
+  const pid=ob.dataset.pid;if(!pid)return;
+  ob.textContent='Loading...';ob.disabled=true;
+  try{
+    const orig=await idbGet(pid);
+    if(orig){
+      const img=document.getElementById('lbImg');img.style.opacity='0';
+      setTimeout(()=>{img.src=orig;img.style.opacity='1';},120);
+      const badge=document.getElementById('lbBadge');badge.textContent='4K ORIGINAL';badge.style.background='rgba(76,175,80,.6)';
+      document.getElementById('lbDlBtn').href=orig;document.getElementById('lbDlBtn').download='iconicspot_4k.jpg';
+      ob.style.display='none';
+    }else{toast('このデバイスには原本がありません（アップロードした端末のみ閲覧可）');ob.textContent='4K Original';ob.disabled=false;}
+  }catch(e){ob.textContent='4K Original';ob.disabled=false;}
+}
+function closeLightbox(){document.getElementById('lightbox').style.display='none';}
+
+// ════ PHOTO GRID ═════════════════════════════════════════
+window._ps={};
+function triggerPhotos(storeKey,gridId,existing=0){
+  const inp=document.getElementById('photoInput');
+  inp.onchange=async(e)=>{
+    const files=Array.from(e.target.files).slice(0,30-existing);
+    if(!files.length){inp.value='';return;}
+    toast('処理中...');
+    const results=await Promise.all(files.map(processImg));
+    const store=window._ps[storeKey]||[];
+    results.forEach(r=>store.push(r));
+    window._ps[storeKey]=store;
+    renderPhotoGrid(storeKey,gridId);
+    inp.value='';
+  };
+  inp.click();
+}
+function renderPhotoGrid(storeKey,gridId){
+  const el=document.getElementById(gridId);if(!el)return;
+  const photos=window._ps[storeKey]||[];
+  el.innerHTML='';
+  photos.forEach((p,i)=>{
+    const src=getSrc(p),hasO=!!getPid(p);
+    const d=document.createElement('div');d.className='photo-thumb';
+    d.innerHTML=`<img src="${src}" alt="" onclick="openLightbox(window._ps['${storeKey}'][${i}])"><button class="photo-del" onclick="event.stopPropagation();removePhoto('${storeKey}','${gridId}',${i})">×</button>${hasO?'<span class="photo-badge">4K</span>':''}`;
+    el.appendChild(d);
+  });
+  if(photos.length<30){const a=document.createElement('div');a.className='photo-add';a.textContent='＋';a.onclick=()=>triggerPhotos(storeKey,gridId,photos.length);el.appendChild(a);}
+}
+function removePhoto(sk,gid,i){const p=window._ps[sk];if(!p)return;p.splice(i,1);renderPhotoGrid(sk,gid);}
+
+// ════ DATES ══════════════════════════════════════════════
+window._ds={};
+function renderDates(key,listId){
+  const el=document.getElementById(listId);if(!el)return;
+  el.innerHTML=(window._ds[key]||[]).map(d=>`<div class="date-chip">${fmtDate(d)}<button class="pill-rm" onclick="removeDate('${key}','${d}')">×</button></div>`).join('');
+}
+function addDate(key,inputId){
+  const v=document.getElementById(inputId)?.value;if(!v)return;
+  const a=window._ds[key]||[];if(!a.includes(v)){a.push(v);a.sort().reverse();window._ds[key]=a;}
+  document.getElementById(inputId).value='';
+  renderDates(key,key+'-list');
+}
+function removeDate(key,d){
+  const a=window._ds[key]||[];const i=a.indexOf(d);if(i>-1)a.splice(i,1);
+  renderDates(key,key+'-list');
+}
+
+// ════ SNS ════════════════════════════════════════════════
+window._ss={};
+function renderSns(key,pillsId){
+  const el=document.getElementById(pillsId);if(!el)return;
+  el.innerHTML=(window._ss[key]||[]).map(u=>{const s=SNS.find(x=>x.l===u.type)||SNS[5];
+    return `<div class="pill">${s.i} <a href="${u.url}" target="_blank" style="color:inherit;text-decoration:none;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${u.url.replace(/https?:\/\/(www\.)?/,'').slice(0,26)}</a><button class="pill-rm" onclick="removeSns('${key}','${u.id}')">×</button></div>`;
+  }).join('');
+}
+function addSns(key,typeId,urlId){
+  const type=document.getElementById(typeId)?.value;
+  const url=document.getElementById(urlId)?.value?.trim();if(!url)return;
+  const a=window._ss[key]||[];a.push({id:uid(),type,url});window._ss[key]=a;
+  document.getElementById(urlId).value='';
+  renderSns(key,key+'-pills');
+}
+function removeSns(key,id){
+  const a=window._ss[key]||[];const i=a.findIndex(u=>u.id===id);if(i>-1)a.splice(i,1);
+  renderSns(key,key+'-pills');
+}
+
+// ════ FOLLOWING SELECTOR ═════════════════════════════════
+window._fs={};
+function renderFSel(containerId,selected){
+  const el=document.getElementById(containerId);if(!el)return;
+  const fList=Object.values(DB.followings);
+  if(!fList.length){el.innerHTML='<span style="font-size:11px;color:var(--text3);letter-spacing:.5px">まずFollowingを追加してください</span>';return;}
+  el.innerHTML=fList.map(f=>{
+    const on=selected.includes(f.id);
+    return `<button class="f-sel-btn" style="background:${on?f.color:'transparent'};color:${on?'#fff':f.color};border-color:${f.color}" onclick="toggleFSel('${containerId}','${f.id}')">${f.emoji||'⭐'} ${f.name}</button>`;
+  }).join('');
+}
+function toggleFSel(cid,fid){
+  const a=window._fs[cid]||[];const i=a.indexOf(fid);i>-1?a.splice(i,1):a.push(fid);
+  window._fs[cid]=a;renderFSel(cid,a);
+}
+
+// ════ MATERIAL COLOR PICKER ══════════════════════════════
+// Uses event delegation to avoid inline onclick quote issues
+function buildMatPicker(curColor){
+  let fi=famIdx;
+  MAT.forEach((f,i)=>{if(f.s.includes(curColor))fi=i;});
+  famIdx=fi;
+  const fam=MAT[fi];
+
+  const famBtns=MAT.map((f,i)=>{
+    const active=i===fi?'active':'';
+    return `<div class="mat-fam ${active}" data-fi="${i}" style="background:${f.s[5]}" title="${f.n}"></div>`;
+  }).join('');
+
+  const shades=fam.s.map((c,i)=>{
+    const sel=c===curColor?'sel':'';
+    const isDark=i>=5;
+    const lbl=SHADE_LABELS[i];
+    return `<div class="mat-shade ${sel}" data-color="${c}" style="background:${c}" title="${fam.n} ${lbl}"><span class="mat-shade-lbl" style="color:${isDark?'rgba(255,255,255,.65)':'rgba(0,0,0,.4)'}">${lbl}</span></div>`;
+  }).join('');
+
+  const fi2=fi, fam2=MAT[fi2];
+  const shadeIdx=fam2.s.indexOf(curColor);
+  const shadeName=shadeIdx>=0?SHADE_LABELS[shadeIdx]:'';
+
+  return `<div class="mat-picker" id="matPicker">
+    <div class="mat-families" id="matFams">${famBtns}</div>
+    <div class="mat-shades" id="matShades">${shades}</div>
+    <div class="mat-preview">
+      <div class="mat-preview-swatch" id="matSwatch" style="background:${curColor}"></div>
+      <div><div class="mat-preview-info" id="matInfo">${fam2.n} ${shadeName}</div><div class="mat-preview-sub" id="matHex">${curColor}</div></div>
+    </div>
+  </div>`;
+}
+
+function attachMatEvents(wrap){
+  // Family circles
+  wrap.querySelectorAll('.mat-fam').forEach(el=>{
+    el.addEventListener('click',()=>{
+      const idx=parseInt(el.dataset.fi);
+      famIdx=idx;
+      wrap.innerHTML=buildMatPicker(selColor);
+      attachMatEvents(wrap);
+    });
+  });
+  // Shade cells
+  wrap.querySelectorAll('.mat-shade').forEach(el=>{
+    el.addEventListener('click',()=>{
+      const c=el.dataset.color;
+      if(!c)return;
+      selColor=c;
+      wrap.innerHTML=buildMatPicker(c);
+      attachMatEvents(wrap);
+      // Update avatar preview
+      const prev=document.getElementById('fIconPreview');
+      if(prev){prev.style.borderColor=c;if(!(window._ps['fIcon']?.length))prev.style.background=c;}
+    });
+  });
+}
+
+function initMatPicker(containerId, initialColor){
+  const wrap=document.getElementById(containerId);if(!wrap)return;
+  wrap.innerHTML=buildMatPicker(initialColor);
+  attachMatEvents(wrap);
+}
+
+// Legacy stubs (kept for any inline references)
+function setFamily(idx){famIdx=idx;const w=document.getElementById('matPicker')?.parentElement;if(w){w.innerHTML=buildMatPicker(selColor);attachMatEvents(w);}}
+function pickMatColor(c){selColor=c;const w=document.getElementById('matPicker')?.parentElement;if(w){w.innerHTML=buildMatPicker(c);attachMatEvents(w);}}
+
+// ════ GOOGLE MAPS AUTOFILL ═══════════════════════════════
+// Strategy: extract place name/coords from URL → Nominatim geocoding
+async function doAutofill(){
+  const url=document.getElementById('fMapUrl')?.value?.trim();
+  if(!url){toast('Google MAPのURLを入力してください');return;}
+  const st=document.getElementById('autofillStatus');
+  st.className='autofill-status loading';st.textContent='取得中...';
+  try{
+    let lat=null,lng=null,placeName='',searchQuery='';
+
+    // Extract coordinates from @lat,lng pattern
+    const atM=url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+    if(atM){lat=atM[1];lng=atM[2];}
+
+    // Extract place name from URL path
+    const plM=url.match(/maps\/place\/([^\/\@?&]+)/);
+    if(plM){placeName=decodeURIComponent(plM[1].replace(/\+/g,' '));}
+
+    // q= or query= parameter
+    const qM=url.match(/[?&](?:q|query)=([^&]+)/);
+    if(qM){const qv=decodeURIComponent(qM[1].replace(/\+/g,' '));if(!qv.match(/^-?\d/))placeName=placeName||qv;}
+
+    // Search string from URL (for both forward + reverse geocoding)
+    if(placeName) searchQuery=placeName;
+
+    let result={name:'',address:'',prefecture:'',city:''};
+
+    // Try reverse geocoding if we have coords
+    if(lat&&lng){
+      try{
+        const res=await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&accept-language=ja`,{headers:{'User-Agent':'IconicSpots/1.0'}});
+        const data=await res.json();
+        if(data?.address){
+          const a=data.address;
+          result.address=data.display_name?.split(',').slice(0,5).join(',').trim()||'';
+          result.prefecture=a.state||'';
+          result.city=a.city||a.town||a.village||a.county||'';
+          result.name=placeName||a.amenity||a.shop||a.tourism||a.leisure||a.building||a.road||'';
+        }
+      }catch{}
+    }
+
+    // If no coords or incomplete result, try forward geocoding with place name
+    if((!result.prefecture||!result.city)&&searchQuery){
+      try{
+        const q=encodeURIComponent(searchQuery+' 日本');
+        const res=await fetch(`https://nominatim.openstreetmap.org/search?q=${q}&format=json&limit=1&accept-language=ja&countrycodes=jp`,{headers:{'User-Agent':'IconicSpots/1.0'}});
+        const data=await res.json();
+        if(data?.[0]){
+          const r2=await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${data[0].lat}&lon=${data[0].lon}&format=json&accept-language=ja`,{headers:{'User-Agent':'IconicSpots/1.0'}});
+          const d2=await r2.json();
+          if(d2?.address){
+            const a=d2.address;
+            if(!result.prefecture) result.prefecture=a.state||'';
+            if(!result.city) result.city=a.city||a.town||a.village||a.county||'';
+            if(!result.address) result.address=d2.display_name?.split(',').slice(0,5).join(',').trim()||'';
+            if(!result.name) result.name=searchQuery;
+          }
+        }
+      }catch{}
+    }
+
+    // Apply to form fields
+    const nameEl=document.getElementById('fName');
+    const addrEl=document.getElementById('fAddress');
+    const prefEl=document.getElementById('fPref');
+    const cityEl=document.getElementById('fCity');
+    let filled=0;
+    if(result.name&&nameEl&&!nameEl.value){nameEl.value=result.name;filled++;}
+    if(result.address&&addrEl&&!addrEl.value){addrEl.value=result.address;filled++;}
+    if(result.prefecture&&prefEl){
+      const op=Array.from(prefEl.options).find(o=>o.text===result.prefecture||o.value===result.prefecture);
+      if(op){prefEl.value=op.value;filled++;}
+    }
+    if(result.city&&cityEl&&!cityEl.value){cityEl.value=result.city;filled++;}
+
+    if(filled>0){
+      st.className='autofill-status success';st.textContent=`✓ ${filled}項目を自動入力しました`;
+    }else if(placeName){
+      if(nameEl&&!nameEl.value)nameEl.value=placeName;
+      st.className='autofill-status success';st.textContent='✓ 場所名を入力しました（住所は手動で入力してください）';
+    }else{
+      st.className='autofill-status error';st.textContent='座標・場所名が見つかりませんでした。URLを確認するか手動で入力してください';
+    }
+  }catch(e){st.className='autofill-status error';st.textContent='取得失敗。手動で入力してください';}
+}
+
+// ════ MODAL HELPER ═══════════════════════════════════════
+function insertModal(inner){
+  const wrap=document.createElement('div');wrap.className='overlay';wrap.id='activeModal';
+  wrap.onclick=e=>{if(e.target.id==='activeModal')closeModal();};
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<button class="modal-close" onclick="closeModal()">✕</button>${inner}`;
+  wrap.appendChild(m);document.body.appendChild(wrap);curModal=wrap;
+}
+function closeModal(){curModal?.remove();curModal=null;editId=null;}
+
+// ════ SPOT MODAL ═════════════════════════════════════════
+function openSpotModal(spot=null){
+  editId=spot?.id||null;const s=spot||{};
+  window._ds['visitDates']=[...(s.visitDates||[])];
+  window._ss['oshiUrls']=(s.oshiUrls||[]).map(u=>({...u}));
+  window._ss['shopUrls']=(s.shopUrls||[]).map(u=>({...u}));
+  window._ps['spotPhotos']=[...(s.photos||[])];
+  window._fs['spotF']=[...(s.followingIds||[])];
+
+  insertModal(`
+    <div class="modal-title">${s.id?'Edit':'Add'} IconicSpot</div>
+    <div class="form-group"><label class="form-label">Google MAP Link</label>
+      <div class="inline-row">
+        <input class="form-input" id="fMapUrl" placeholder="https://maps.google.com/..." value="${esc(s.mapUrl||'')}">
+        <button class="btn btn-sm" onclick="doAutofill()">自動入力</button>
+      </div>
+      <div class="autofill-status" id="autofillStatus"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Spot Name *</label><input class="form-input" id="fName" value="${esc(s.name||'')}" placeholder="場所名"></div>
+    <div class="form-group"><label class="form-label">Address</label><input class="form-input" id="fAddress" value="${esc(s.address||'')}" placeholder="住所"></div>
+    <div class="grid2">
+      <div class="form-group"><label class="form-label">Prefecture</label>
+        <select class="form-input" id="fPref"><option value="">選択...</option>${PREFECTURES.map(p=>`<option${s.prefecture===p?' selected':''}>${p}</option>`).join('')}</select></div>
+      <div class="form-group"><label class="form-label">City</label><input class="form-input" id="fCity" value="${esc(s.city||'')}" placeholder="市区町村"></div>
+    </div>
+    <div class="divider"></div>
+    <div class="form-group"><label class="form-label">Following</label><div class="f-selector" id="spotF"></div></div>
+    <div class="form-group"><label class="form-label">Visit Dates</label>
+      <div class="inline-row" style="margin-bottom:6px"><input type="date" class="form-input" id="visitDateInput" style="flex:1"><button class="btn btn-sm" onclick="addDate('visitDates','visitDateInput')">Add</button></div>
+      <div id="visitDates-list" style="display:flex;flex-wrap:wrap;gap:5px"></div></div>
+    <div class="divider"></div>
+    <div class="form-group"><label class="form-label">Following's SNS Posts</label>
+      <div class="sns-row"><select class="form-input" id="oshiType" style="width:110px;flex-shrink:0">${SNS.map(t=>`<option>${t.l}</option>`).join('')}</select>
+        <input class="form-input" id="oshiUrl" placeholder="URL">
+        <button class="btn btn-sm" onclick="addSns('oshiUrls','oshiType','oshiUrl')">Add</button></div>
+      <div id="oshiUrls-pills" style="display:flex;flex-wrap:wrap;gap:5px"></div></div>
+    <div class="form-group"><label class="form-label">Shop's SNS Posts</label>
+      <div class="sns-row"><select class="form-input" id="shopType" style="width:110px;flex-shrink:0">${SNS.map(t=>`<option>${t.l}</option>`).join('')}</select>
+        <input class="form-input" id="shopUrl" placeholder="URL">
+        <button class="btn btn-sm" onclick="addSns('shopUrls','shopType','shopUrl')">Add</button></div>
+      <div id="shopUrls-pills" style="display:flex;flex-wrap:wrap;gap:5px"></div></div>
+    <div class="divider"></div>
+    <div class="form-group"><label class="form-label">Photos (max 30) <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text3)">— 4Kマークは原本保存済み</span></label>
+      <div class="photo-grid" id="spotPhotos"></div></div>
+    <div class="form-group"><label class="form-label">Memo</label><textarea class="form-input" id="fMemo" rows="3">${esc(s.memo||'')}</textarea></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-fill" id="saveSpotBtn" onclick="saveSpot()">${s.id?'Save Changes':'Add IconicSpot'}</button>
+    </div>`);
+
+  renderFSel('spotF',window._fs['spotF']);
+  renderDates('visitDates','visitDates-list');
+  renderSns('oshiUrls','oshiUrls-pills');
+  renderSns('shopUrls','shopUrls-pills');
+  renderPhotoGrid('spotPhotos','spotPhotos');
+}
+
+async function saveSpot(){
+  const name=document.getElementById('fName')?.value?.trim();
+  if(!name){toast('場所名を入力してください');return;}
+  const btn=document.getElementById('saveSpotBtn');
+  if(btn){btn.disabled=true;btn.textContent='保存中...';}
+  try{
+    const id=editId||uid();
+    await dbSet(`spots/${id}`,{
+      id,name,
+      address:document.getElementById('fAddress')?.value||'',
+      prefecture:document.getElementById('fPref')?.value||'',
+      city:document.getElementById('fCity')?.value||'',
+      mapUrl:document.getElementById('fMapUrl')?.value||'',
+      visitDates:window._ds['visitDates']||[],
+      oshiUrls:window._ss['oshiUrls']||[],
+      shopUrls:window._ss['shopUrls']||[],
+      followingIds:window._fs['spotF']||[],
+      photos:window._ps['spotPhotos']||[],
+      memo:document.getElementById('fMemo')?.value||'',
+      updatedAt:Date.now(),
+      createdAt:editId?(DB.spots[editId]?.createdAt||Date.now()):Date.now()
+    });
+    closeModal();toast(editId?'更新しました':'IconicSpot を追加しました');
+  }catch(e){if(btn){btn.disabled=false;btn.textContent=editId?'Save Changes':'Add IconicSpot';}}
+}
+async function deleteSpot(id){if(confirm('削除しますか？')){await dbDel(`spots/${id}`);toast('削除しました');}}
+
+// ════ FOLLOWING MODAL ════════════════════════════════════
+function openFollowingModal(f=null){
+  editId=f?.id||null;
+  selColor=f?.color||DEFAULT_COLOR;famIdx=1;
+  window._ps['fIcon']=f?.iconPhoto?[f.iconPhoto]:[];
+
+  insertModal(`
+    <div class="modal-title">${f?.id?'Edit':'Add'} Following</div>
+    <div style="display:flex;gap:14px;margin-bottom:18px;align-items:center">
+      <div id="fIconPreview" onclick="pickFIcon()" style="width:64px;height:64px;border-radius:50%;background:${f?.iconPhoto?'transparent':selColor};display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;overflow:hidden;flex-shrink:0;border:2.5px solid ${selColor}" title="タップしてアイコン選択">
+        ${f?.iconPhoto?`<img src="${f.iconPhoto}" style="width:100%;height:100%;object-fit:cover">`:(f?.emoji||'⭐')}</div>
+      <div style="font-size:12px;color:var(--text3)">タップしてアイコン写真を選択<br><button class="btn btn-xs" style="margin-top:6px" onclick="clearFIcon()">Reset</button></div>
+    </div>
+    <div class="form-group"><label class="form-label">Following Name *</label><input class="form-input" id="ffName" value="${esc(f?.name||'')}" placeholder="推しの名前"></div>
+    <div class="form-group"><label class="form-label">Group Name（任意）</label>
+      <input class="form-input" id="ffGroup" value="${esc(f?.group||'')}" placeholder="グループ名" list="gList">
+      <datalist id="gList">${[...new Set(Object.values(DB.followings).map(x=>x.group).filter(Boolean))].map(g=>`<option>${g}</option>`).join('')}</datalist></div>
+    <div class="form-group"><label class="form-label">Emoji</label>
+      <input class="form-input" id="ffEmoji" value="${esc(f?.emoji||'⭐')}" maxlength="2" style="width:64px;font-size:20px;text-align:center" oninput="updateFIconEmoji()"></div>
+    <div class="form-group"><label class="form-label">Color — Material Design</label>
+      <div id="matWrap"></div></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-fill" id="saveFBtn" onclick="saveFollowing()">${f?.id?'Save':'Add Following'}</button>
+    </div>`);
+  // Init picker AFTER DOM is inserted
+  initMatPicker('matWrap', selColor);
+}
+function pickFIcon(){
+  const inp=document.getElementById('photoInput');
+  inp.onchange=async(e)=>{
+    const file=e.target.files[0];if(!file)return;
+    const b64=await compress(file,300,0.9);
+    window._ps['fIcon']=[b64];
+    const prev=document.getElementById('fIconPreview');if(prev)prev.innerHTML=`<img src="${b64}" style="width:100%;height:100%;object-fit:cover">`;
+    inp.value='';
+  };
+  inp.click();
+}
+function clearFIcon(){window._ps['fIcon']=[];const prev=document.getElementById('fIconPreview');if(prev)prev.innerHTML=document.getElementById('ffEmoji')?.value||'⭐';}
+function updateFIconEmoji(){const em=document.getElementById('ffEmoji')?.value||'⭐';const prev=document.getElementById('fIconPreview');if(prev&&!(window._ps['fIcon']?.length))prev.innerHTML=em;}
+
+async function saveFollowing(){
+  const name=document.getElementById('ffName')?.value?.trim();
+  if(!name){toast('Following名を入力してください');return;}
+  const btn=document.getElementById('saveFBtn');if(btn){btn.disabled=true;btn.textContent='保存中...';}
+  try{
+    const id=editId||uid();
+    const icons=window._ps['fIcon']||[];
+    await dbSet(`followings/${id}`,{
+      id,name,
+      group:document.getElementById('ffGroup')?.value||'',
+      emoji:document.getElementById('ffEmoji')?.value||'⭐',
+      color:selColor,
+      iconPhoto:icons[0]||'',
+      updatedAt:Date.now(),
+      createdAt:editId?(DB.followings[editId]?.createdAt||Date.now()):Date.now()
+    });
+    closeModal();toast(editId?'更新しました':'Following を追加しました');
+  }catch(e){if(btn){btn.disabled=false;btn.textContent=editId?'Save':'Add Following';}}
+}
+async function deleteFollowing(id){if(confirm('削除しますか？')){await dbDel(`followings/${id}`);toast('削除しました');}}
+
+// ════ LOG MODAL ══════════════════════════════════════════
+function openLogModal(log=null){
+  editId=log?.id||null;const l=log||{};
+  window._ds['logDates']=[...(l.dates||[])];
+  window._ps['logPhotos']=[...(l.photos||[])];
+  window._fs['logF']=[...(l.followingIds||[])];
+
+  insertModal(`
+    <div class="modal-title">${l.id?'Edit':'New'} Visit Log</div>
+    <div class="form-group"><label class="form-label">Visit Dates</label>
+      <div class="inline-row" style="margin-bottom:6px"><input type="date" class="form-input" id="logDateInput" style="flex:1"><button class="btn btn-sm" onclick="addDate('logDates','logDateInput')">Add</button></div>
+      <div id="logDates-list" style="display:flex;flex-wrap:wrap;gap:5px"></div></div>
+    <div class="form-group"><label class="form-label">IconicSpot（任意）</label>
+      <select class="form-input" id="logSpot"><option value="">選択なし</option>
+        ${Object.values(DB.spots).map(s=>`<option value="${s.id}"${l.spotId===s.id?' selected':''}>${esc(s.name)}</option>`).join('')}</select></div>
+    <div class="form-group"><label class="form-label">Following</label><div class="f-selector" id="logF"></div></div>
+    <div class="form-group"><label class="form-label">Memo</label><textarea class="form-input" id="logMemo" rows="5" placeholder="今日の記録...">${esc(l.memo||'')}</textarea></div>
+    <div class="form-group"><label class="form-label">Photos（max 30）</label><div class="photo-grid" id="logPhotos"></div></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-fill" id="saveLogBtn" onclick="saveLog()">${l.id?'Save':'Save Log'}</button>
+    </div>`);
+
+  renderDates('logDates','logDates-list');
+  renderFSel('logF',window._fs['logF']);
+  renderPhotoGrid('logPhotos','logPhotos');
+}
+async function saveLog(){
+  const btn=document.getElementById('saveLogBtn');if(btn){btn.disabled=true;btn.textContent='保存中...';}
+  try{
+    const id=editId||uid();
+    await dbSet(`logs/${id}`,{
+      id,
+      dates:window._ds['logDates']||[],
+      spotId:document.getElementById('logSpot')?.value||'',
+      followingIds:window._fs['logF']||[],
+      memo:document.getElementById('logMemo')?.value||'',
+      photos:window._ps['logPhotos']||[],
+      updatedAt:Date.now(),
+      createdAt:editId?(DB.logs[editId]?.createdAt||Date.now()):Date.now()
+    });
+    closeModal();toast(editId?'更新しました':'Visit Log を保存しました');
+  }catch(e){if(btn){btn.disabled=false;btn.textContent=editId?'Save':'Save Log';}}
+}
+async function deleteLog(id){if(confirm('削除しますか？')){await dbDel(`logs/${id}`);toast('削除しました');}}
+
+// ════ TAB / RENDER ═══════════════════════════════════════
+function switchTab(tab,el){curTab=tab;document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderAll();}
+function openAddModal(){
+  if(curTab==='spots'||curTab==='search')openSpotModal();
+  else if(curTab==='following')openFollowingModal();
+  else openLogModal();
+}
+function renderAll(){
+  const q=document.getElementById('globalSearch')?.value?.toLowerCase()||'';
+  const c=document.getElementById('mainContent');if(!c)return;
+  const perm=permDenied?`<div class="perm-banner">
+    <h4>⚠️ Firebase Permission Denied</h4>
+    <p>Firebaseコンソール → <strong>Realtime Database</strong> → <strong>ルール</strong> タブを開き、以下に変更して「公開」してください：<br>
+    <code>{ "rules": { ".read": true, ".write": true } }</code></p>
+  </div>`:'';
+
+  if(curTab==='spots')c.innerHTML=perm+renderSpots(q);
+  else if(curTab==='following')c.innerHTML=perm+renderFollowing();
+  else if(curTab==='log')c.innerHTML=perm+renderLog(q);
+  else if(curTab==='search')c.innerHTML=perm+renderSearch();
+}
+
+function getF(id){return Object.values(DB.followings).find(f=>f.id===id);}
+function getS(id){return Object.values(DB.spots).find(s=>s.id===id);}
+function getGroups(){return[...new Set(Object.values(DB.followings).map(f=>f.group).filter(Boolean))];}
+function emptyState(icon,t,s){return`<div class="empty"><div class="empty-icon">${icon}</div><div class="empty-t">${t}</div><div class="empty-s">${s}</div></div>`;}
+
+// ─ SPOTS ──────────────────────────────────────────────────
+function renderSpots(q){
+  const spots=Object.values(DB.spots).filter(s=>!q||(s.name?.toLowerCase().includes(q)||s.address?.toLowerCase().includes(q)||s.memo?.toLowerCase().includes(q))).sort((a,b)=>b.createdAt-a.createdAt);
+  let h=`<div class="sec-header"><div><div class="sec-title">IconicSpots</div><div class="sec-sub">${spots.length} spots</div></div><button class="btn btn-fill btn-sm" onclick="openSpotModal()">＋ Add</button></div>`;
+  if(!spots.length)return h+emptyState('📍','まだIconicSpotsがありません','「＋ Add」から最初のスポットを追加しよう');
+  spots.forEach(s=>h+=renderSpotCard(s));return h;
+}
+function renderSpotCard(s){
+  const fF=s.followingIds?.[0]?getF(s.followingIds[0]):null;
+  const fTags=(s.followingIds||[]).map(fid=>{const f=getF(fid);if(!f)return'';return`<div class="pill" style="border-color:${f.color}44;color:${f.color}">${f.emoji||''} ${f.name}</div>`;}).join('');
+  const dateTags=(s.visitDates||[]).map(d=>`<div class="date-chip">📅 ${fmtDate(d)}</div>`).join('');
+  const links=[s.mapUrl?`<a class="map-link" href="${s.mapUrl}" target="_blank">🗺 Open MAP</a>`:'',...(s.oshiUrls||[]).map(u=>{const sn=SNS.find(t=>t.l===u.type)||SNS[5];return`<a class="sns-chip" href="${u.url}" target="_blank">${sn.i} Following</a>`;}), ...(s.shopUrls||[]).map(u=>{const sn=SNS.find(t=>t.l===u.type)||SNS[5];return`<a class="sns-chip" href="${u.url}" target="_blank">${sn.i} Shop</a>`;})].filter(Boolean).join('');
+  const sid=s.id.replace(/'/g,"\\'");
+  window._ps[`v_${s.id}`]=[...(s.photos||[])];
+  const photos=(s.photos||[]).length?`<div class="photo-grid" style="margin-top:10px">${s.photos.map((p,i)=>{const src=getSrc(p);return`<div class="photo-thumb"><img src="${src}" alt="" onclick="openLightbox(window._ps['v_${s.id}'][${i}])">${getPid(p)?'<span class="photo-badge">4K</span>':''}</div>`;}).join('')}</div>`:'';
+
+  return `<div class="card">
+    <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:10px">
+      <div style="flex:1">
+        <div class="spot-title">${s.name}</div>
+        ${s.address||s.prefecture?`<div class="spot-addr">${s.prefecture||''} ${s.city||''} ${s.address||''}</div>`:''}
+      </div>
+      <div style="display:flex;gap:4px;flex-shrink:0">
+        <button class="btn btn-sm btn-icon" onclick="openSpotModal(DB.spots['${sid}'])">✏️</button>
+        <button class="btn btn-sm btn-icon btn-danger" onclick="deleteSpot('${sid}')">🗑</button>
+      </div>
+    </div>
+    ${fTags?`<div class="tags-row">${fTags}</div>`:''}
+    ${dateTags?`<div class="tags-row">${dateTags}</div>`:''}
+    ${links?`<div class="tags-row">${links}</div>`:''}
+    ${s.memo?`<div class="memo-box">${s.memo}</div>`:''}
+    ${photos}
+  </div>`;
+}
+
+// ─ FOLLOWING ──────────────────────────────────────────────
+function renderFollowing(){
+  const all=Object.values(DB.followings);
+  let h=`<div class="sec-header"><div><div class="sec-title">Following</div><div class="sec-sub">${all.length} followings</div></div><button class="btn btn-fill btn-sm" onclick="openFollowingModal()">＋ Add</button></div>`;
+  if(!all.length)return h+emptyState('💖','まだFollowingがいません','「＋ Add」から推しを追加しよう');
+  getGroups().forEach(g=>{h+=`<div class="group-label">👥 ${g}</div>`;all.filter(f=>f.group===g).forEach(f=>h+=renderFCard(f));});
+  all.filter(f=>!f.group).forEach(f=>h+=renderFCard(f));
+  return h;
+}
+function renderFCard(f){
+  const cnt=Object.values(DB.spots).filter(s=>s.followingIds?.includes(f.id)).length;
+  const sid=f.id.replace(/'/g,"\\'");
+  return `<div class="f-card">
+    <div class="f-avatar" style="background:${f.iconPhoto?'transparent':f.color}">${f.iconPhoto?`<img src="${f.iconPhoto}" alt="">`:(f.emoji||'⭐')}</div>
+    <div style="flex:1"><div class="f-name">${f.name}</div><div class="f-sub">${f.group?`${f.group} · `:''}${cnt} IconicSpots</div></div>
+    <div style="display:flex;gap:5px">
+      <button class="btn btn-sm btn-icon" onclick="openFollowingModal(DB.followings['${sid}'])">✏️</button>
+      <button class="btn btn-sm btn-icon btn-danger" onclick="deleteFollowing('${sid}')">🗑</button>
+    </div>
+  </div>`;
+}
+
+// ─ LOG ────────────────────────────────────────────────────
+function renderLog(q){
+  const logs=Object.values(DB.logs).filter(l=>!q||l.memo?.toLowerCase().includes(q)).sort((a,b)=>(b.dates?.[0]||'').localeCompare(a.dates?.[0]||''));
+  let h=`<div class="sec-header"><div><div class="sec-title">Visit Log</div><div class="sec-sub">${logs.length} entries</div></div><button class="btn btn-fill btn-sm" onclick="openLogModal()">＋ Add</button></div>`;
+  if(!logs.length)return h+emptyState('📖','まだVisit Logがありません','「＋ Add」から記録を始めよう');
+  logs.forEach(l=>h+=renderLogCard(l));return h;
+}
+function renderLogCard(l){
+  const spot=l.spotId?getS(l.spotId):null;
+  const fTags=(l.followingIds||[]).map(fid=>{const f=getF(fid);if(!f)return'';return`<div class="pill" style="border-color:${f.color}44;color:${f.color}">${f.emoji||''} ${f.name}</div>`;}).join('');
+  const extraDates=(l.dates||[]).slice(1).map(d=>`<div class="date-chip">${fmtDate(d)}</div>`).join('');
+  const lid=l.id.replace(/'/g,"\\'");
+  window._ps[`vl_${l.id}`]=[...(l.photos||[])];
+  const photos=(l.photos||[]).length?`<div class="photo-grid">${l.photos.map((p,i)=>{const src=getSrc(p);return`<div class="photo-thumb"><img src="${src}" alt="" onclick="openLightbox(window._ps['vl_${l.id}'][${i}])">${getPid(p)?'<span class="photo-badge">4K</span>':''}</div>`;}).join('')}</div>`:'';
+
+  return `<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+      <div>${l.dates?.[0]?`<div class="log-date">${fmtDate(l.dates[0])}</div>`:''}${extraDates?`<div class="tags-row">${extraDates}</div>`:''}</div>
+      <div style="display:flex;gap:4px">
+        <button class="btn btn-sm btn-icon" onclick="openLogModal(DB.logs['${lid}'])">✏️</button>
+        <button class="btn btn-sm btn-icon btn-danger" onclick="deleteLog('${lid}')">🗑</button>
+      </div>
+    </div>
+    ${spot?`<div style="display:inline-block;padding:2px 8px;border:1px solid #C5D8FA;background:#EEF4FD;font-size:11px;font-weight:500;color:#1A73E8;margin-bottom:8px">📍 ${spot.name}</div>`:''}
+    ${fTags?`<div class="tags-row" style="margin-bottom:8px">${fTags}</div>`:''}
+    ${l.memo?`<div class="log-body">${l.memo}</div>`:''}
+    ${photos}
+  </div>`;
+}
+
+// ─ SEARCH ─────────────────────────────────────────────────
+function renderSearch(){
+  const pref=document.getElementById('sf-pref')?.value||'';
+  const city=document.getElementById('sf-city')?.value||'';
+  const fId=document.getElementById('sf-following')?.value||'';
+  const grp=document.getElementById('sf-group')?.value||'';
+  const kw=document.getElementById('sf-kw')?.value?.toLowerCase()||'';
+  const dFrom=document.getElementById('sf-dfrom')?.value||'';
+  const dTo=document.getElementById('sf-dto')?.value||'';
+  const active=pref||city||fId||grp||kw||dFrom||dTo;
+  const groups=getGroups();
+
+  const fSpots=Object.values(DB.spots).filter(s=>{
+    if(pref&&s.prefecture!==pref)return false;
+    if(city&&!s.city?.includes(city)&&!s.address?.includes(city))return false;
+    if(fId&&!s.followingIds?.includes(fId))return false;
+    if(grp){const fids=Object.values(DB.followings).filter(f=>f.group===grp).map(f=>f.id);if(!s.followingIds?.some(id=>fids.includes(id)))return false;}
+    if(kw&&!s.name?.toLowerCase().includes(kw)&&!s.address?.toLowerCase().includes(kw)&&!s.memo?.toLowerCase().includes(kw))return false;
+    if(dFrom||dTo){const ok=(s.visitDates||[]).some(d=>{if(dFrom&&d<dFrom)return false;if(dTo&&d>dTo)return false;return true;});if(!ok)return false;}
+    return true;
+  });
+  const fLogs=Object.values(DB.logs).filter(l=>{
+    if(fId&&!l.followingIds?.includes(fId))return false;
+    if(kw&&!l.memo?.toLowerCase().includes(kw))return false;
+    if(dFrom||dTo){const ok=(l.dates||[]).some(d=>{if(dFrom&&d<dFrom)return false;if(dTo&&d>dTo)return false;return true;});if(!ok)return false;}
+    return true;
+  });
+
+  return `<div class="sec-header"><div><div class="sec-title">Search</div><div class="sec-sub">絞り込み検索</div></div></div>
+  <div class="filter-card">
+    <div class="filter-grid">
+      <div class="form-group" style="margin:0"><label class="form-label">Prefecture</label><select class="form-input" id="sf-pref" onchange="renderAll()"><option value="">すべて</option>${PREFECTURES.map(p=>`<option${pref===p?' selected':''}>${p}</option>`).join('')}</select></div>
+      <div class="form-group" style="margin:0"><label class="form-label">City</label><input class="form-input" id="sf-city" value="${city}" placeholder="市区町村" oninput="renderAll()"></div>
+      <div class="form-group" style="margin:0"><label class="form-label">Following</label><select class="form-input" id="sf-following" onchange="renderAll()"><option value="">すべて</option>${Object.values(DB.followings).map(f=>`<option value="${f.id}"${fId===f.id?' selected':''}>${f.emoji||''} ${f.name}</option>`).join('')}</select></div>
+      <div class="form-group" style="margin:0"><label class="form-label">Group</label><select class="form-input" id="sf-group" onchange="renderAll()"><option value="">すべて</option>${groups.map(g=>`<option${grp===g?' selected':''}>${g}</option>`).join('')}</select></div>
+      <div class="form-group" style="margin:0"><label class="form-label">Keyword</label><input class="form-input" id="sf-kw" value="${kw}" placeholder="フリーワード" oninput="renderAll()"></div>
+      <div></div>
+      <div class="form-group" style="margin:0"><label class="form-label">Date From</label><input type="date" class="form-input" id="sf-dfrom" value="${dFrom}" onchange="renderAll()"></div>
+      <div class="form-group" style="margin:0"><label class="form-label">Date To</label><input type="date" class="form-input" id="sf-dto" value="${dTo}" onchange="renderAll()"></div>
+    </div>
+    <button class="btn btn-sm" onclick="resetSearch()">Reset All</button>
+  </div>
+  ${active?`
+    <div style="font-size:11px;color:var(--text3);letter-spacing:.5px;margin-bottom:12px;text-transform:uppercase">
+      IconicSpots: ${fSpots.length} &nbsp;／&nbsp; Visit Log: ${fLogs.length}
+    </div>
+    ${fSpots.map(s=>`<div class="result-card">
+      <div><div style="font-weight:600">${s.name}</div><div style="font-size:11px;color:var(--text3)">${s.prefecture||''} ${s.city||''}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px">${(s.followingIds||[]).map(fid=>{const f=getF(fid);return f?`<div class="pill" style="border-color:${f.color}44;color:${f.color}">${f.emoji||''} ${f.name}</div>`:''}).join('')}</div></div>
+      <button class="btn btn-sm" onclick="switchToSpots()">表示 →</button></div>`).join('')}
+    ${fLogs.map(l=>`<div class="result-card">
+      <div><div style="font-weight:600">📖 ${(l.dates||[]).map(fmtDate).join(', ')||'日付未設定'}</div>
+        ${l.memo?`<div style="font-size:11px;color:var(--text3)">${l.memo.slice(0,60)}...</div>`:''}</div>
+      <button class="btn btn-sm" onclick="switchToLog()">表示 →</button></div>`).join('')}
+  `:emptyState('🔍','フィルターを設定して検索','都道府県・推し・日付・フリーワード')}`;
+}
+function resetSearch(){['sf-pref','sf-city','sf-following','sf-group','sf-kw','sf-dfrom','sf-dto'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});document.getElementById('globalSearch').value='';renderAll();}
+
+// ════ SHARE ══════════════════════════════════════════════
+function openShare(){
+  const cfg=localStorage.getItem('IS_cfg')||'';
+  insertModal(`
+    <div class="modal-title">Share</div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.7">このHTMLファイルを共有するだけで、リアルタイム共同編集ができます。受け取った人も同じ追加・編集・削除の権限を持ちます。</p>
+    <div style="padding:12px;border:1px solid var(--border);background:var(--bg);font-size:13px;line-height:1.7;margin-bottom:14px">
+      <strong>共有方法:</strong> このHTMLファイル自体を相手に送る<br>
+      <span style="color:var(--text3);font-size:12px">ファイルを開くと自動でFirebaseに接続されます</span>
+    </div>
+    <label class="form-label">Firebase Config（共有用）</label>
+    <div style="background:var(--bg);border:1px solid var(--border);padding:10px;font-size:11px;word-break:break-all;font-family:monospace;max-height:80px;overflow-y:auto;margin:8px 0">${cfg}</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-sm btn-fill" onclick="copyConfig()">Copy</button>
+    </div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">Close</button></div>`);
+  window._cfg=cfg;
+}
+function copyConfig(){navigator.clipboard.writeText(window._cfg||'').then(()=>toast('コピーしました')).catch(()=>toast('手動でコピーしてください'));}
+window.copyConfig=copyConfig;
+</script>
+</body>
+</html>
